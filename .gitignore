@@ -1,0 +1,14 @@
+# 키와 비밀 정보
+*.pem
+*.key
+id_*
+*_ed25519
+*_rsa
+.env
+.env.*
+!.env.example
+*.tfstate
+*.tfstate.*
+*.tfvars
+kubeconfig
+clouds.yaml
