@@ -11,4 +11,4 @@
 - 주의: 26.04로 업그레이드하지 않는다. 갤럭시북에서는 PowerShell이 아니라 cmd를 쓴다
 - 해결한 문제: [설치 중 알 수 없는 오류](troubleshooting/2026-12-29-ubuntu-installer-unknown-error.md). 원인은 와이파이 정보를 읽는 중 난 예외. 재부팅 후 재시도로 설치를 마쳤다. 미확정 사항은 [아키텍처](architecture.md) 참고
 - 다음 작업: 강사님 접속 설정 ([가이드 02](setup/02-instructor-access.md)). 강사님의 Tailscale 계정과 SSH 공개키가 필요하다.
-- 저장소: https://github.com/dove1175/homelab-cloud-infra (공개). 아직 업로드 전
+- 저장소: https://github.com/dove1175/homelab-cloud-infra (공개). 2026-12-29에 KSG가 첫 푸시를 했고, 이후에도 KSG가 갤럭시북에서 직접 커밋·푸시한다
