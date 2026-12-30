@@ -1,21 +1,11 @@
-# 포트폴리오 핵심 내용
+# 포트폴리오
 
-## 1. 홈서버와 안전한 원격 접속 구축 (2026-12-29)
+## 홈서버 원격 접속 환경 구축 (2026-12-29)
 
-- **환경:** HP EliteBook 855 G7에 Ubuntu Server 24.04.5 LTS 설치, 관리 PC는 Windows 11
-- **목표:** 공유기 포트를 열지 않고 외부에서 서버를 관리한다.
-- **구성:** Tailscale 사설망 + SSH ed25519 키 인증, 비밀번호 로그인 차단
+HP EliteBook 855 G7에 Ubuntu Server 24.04.5를 설치하고, 공유기 포트를 열지 않고 외부에서 접속할 수 있게 만들었다. 접속에는 Tailscale과 SSH ed25519 키를 쓰고 비밀번호 로그인은 껐다.
 
-| 확인한 것 | 결과 | 근거 |
-|---|---|---|
-| 키 인증 | 성공 | 서버 로그 `Accepted publickey` |
-| 비밀번호 로그인 | 거부 | `Permission denied (publickey)` |
-| 덮개를 닫은 채 운영 | 원격 작업 유지 | 덮개를 닫은 상태에서 SSH 작업 계속 |
-| 재부팅 후 자동 연결 | 성공 | 재접속 후 `uptime`이 `up 2 min` |
-| 다른 네트워크에서 접속 | 성공 | 접속 화면, 다른 와이파이 연결 화면 |
+- 서버 로그에서 `Accepted publickey`를 확인했다.
+- 키 없이 접속하면 `Permission denied (publickey)`로 거부됐다.
+- 덮개를 닫은 채 재부팅한 뒤 다른 네트워크에서 접속됐다.
 
-**문제 해결:** 설치 프로그램이 와이파이 설정 중 중단됐다. 오류 보고서에서 `NetlinkDumpInterrupted` 예외를 찾았고, 주변 와이파이 목록을 읽는 도중 목록이 바뀐 상황을 설치 프로그램이 처리하지 못한 것이 원인이었다. 재부팅 후 다시 시도해 설치를 마쳤다. ([장애 기록](troubleshooting/2026-12-29-ubuntu-installer-unknown-error.md))
-
-**요약**
-
-> Ubuntu Server 기반 홈서버를 구축하고 Tailscale과 SSH 키 인증으로 외부 포트 개방 없는 원격 관리 환경을 구성. 비밀번호 로그인 차단을 접속 로그와 거부 시험으로 검증.
+설치 중 설치 프로그램이 와이파이 설정 단계에서 중단됐다. 오류 보고서에서 `NetlinkDumpInterrupted`를 찾았고, 와이파이 목록을 읽는 도중 목록이 바뀐 것을 설치 프로그램이 처리하지 못한 것이 원인이었다. 재부팅 후 다시 시도해 설치를 마쳤다. ([장애 기록](troubleshooting/2026-12-29-ubuntu-installer-unknown-error.md))

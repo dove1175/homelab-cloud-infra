@@ -1,8 +1,6 @@
 # 아키텍처와 로드맵
 
-Galaxy Book에서 EliteBook까지의 접속(Tailscale, SSH 키)은 2026-12-29에 **구축했다.** KVM부터 아래는 모두 **계획**이다. 원본 그림: [손그림](images/2026-12-29-architecture-sketch.jpg)
-
-전체 그림은 [README](../README.md#아키텍처)에 있다. 구축이 한 단계 끝날 때마다 두 문서의 그림과 아래 변경 이력을 함께 업데이트한다.
+2026-12-29에 Galaxy Book에서 EliteBook까지 접속하는 환경을 구축했다. KVM부터는 계획이다. 전체 그림은 [README](../README.md#아키텍처)에 있다.
 
 ## 현재 구성 (구축 완료, 2026-12-29 기준)
 
@@ -25,11 +23,7 @@ flowchart LR
     class KEY,TS1,TS2,SSHD,ROOT done
 ```
 
-접속 순서는 다음과 같다.
-
-1. 두 기기가 같은 Tailscale 사설망에 들어온다. 집 밖에서도 공유기 포트를 열지 않고 연결된다.
-2. Galaxy Book이 개인키로 SSH 접속을 요청하고, 서버는 등록된 공개키로 확인한다.
-3. 비밀번호 로그인은 거부한다. 이 방식을 고른 이유는 [기술 결정 0001](decisions/0001-remote-access.md)에 있다.
+두 기기를 같은 Tailscale 사설망에 연결하고, 그 위에서 SSH 키로 접속한다. 이 방식을 고른 이유는 [기술 결정 0001](decisions/0001-remote-access.md)에 있다.
 
 ## 구성 변경 이력
 
@@ -38,6 +32,8 @@ flowchart LR
 | 2026-12-29 | Ubuntu Server 설치, Tailscale 연결, SSH 키 인증, 비밀번호 로그인 차단 | 구축 완료 | [작업 일지](devlog/2026-12-29.md) |
 
 ## 처음 세운 계획 (2026-12-29)
+
+[손그림](images/2026-12-29-architecture-sketch.jpg)
 
 ```
 Galaxy Book (Windows 11, SSH / VS Code)
@@ -54,38 +50,15 @@ OpenStack All-in-One
 
 ## 서버 하드웨어
 
-"서버에서 확인"은 실제 화면이나 명령 출력으로 본 값만 적는다.
+- HP EliteBook 855 G7 (중고)
+- CPU: AMD Ryzen 7 PRO 4750U, 8코어 16스레드. AMD-V 지원 확인 (`lscpu`)
+- RAM: DDR4 32GB. OS에서 30Gi로 표시되고, Ubuntu만 켰을 때 833Mi를 썼다 (`free -h`)
+- SSD: NVMe 256GB. OS에서 238.5G로 표시된다 (`lsblk`)
+- 무선랜: Intel Wi-Fi 6 AX200
 
-| 항목 | 사양 | 서버에서 확인 |
-|---|---|---|
-| 모델 | HP EliteBook 855 G7 (중고 580,000원) | 대기 |
-| CPU | AMD Ryzen 7 PRO 4750U, 8코어 16스레드, 1.7~4.1GHz, TDP 15W | Ryzen 7 PRO 4750U, 논리 CPU 16개, 가상화 AMD-V 지원 (`lscpu`). 클럭 범위와 TDP는 미확인 |
-| RAM | DDR4 32GB (16GB × 2) | 사용 가능 30Gi, 스왑 8Gi (`free -h`). 16GB × 2 구성은 미확인 |
-| 내장 SSD | NVMe 256GB, M.2 2280 PCIe Gen3 ×4 | NVMe `nvme0n1` 238.5G (`lsblk`), 제조사 SAMSUNG (설치 화면). PCIe 세대는 미확인 |
-| 그래픽 / 화면 | AMD Radeon 내장 / 15.6인치 FHD | CPU 이름에 Radeon Graphics 표시. 화면은 미확인 |
-| 무선랜 | | Intel Wi-Fi 6 AX200 (설치 화면) |
-| 배터리 | 건강도 86%, 설계 약 56Wh, 추정 최대 약 48.2Wh | 충전 100%, 상태 Full. 건강도와 용량은 미확인 |
+디스크는 `/boot/efi` 1G, `/boot` 2G, LVM 235.4G로 나뉘어 있다. LVM 중 100G를 루트로 쓰고, 남은 공간은 VM용으로 남겨 뒀다.
 
-### 디스크 구성 (`lsblk`, 2026-12-29)
-
-| 파티션 | 크기 | 용도 |
-|---|---|---|
-| `nvme0n1p1` | 1G | `/boot/efi` |
-| `nvme0n1p2` | 2G | `/boot` |
-| `nvme0n1p3` | 235.4G | LVM. 이 중 `ubuntu-lv` 100G가 `/` |
-
-LVM에 약 135G가 남은 것으로 계산된다(235.4G - 100G). 정확한 값은 `sudo vgs`로 확인한다. 루트는 11G만 쓰고 있어 지금은 늘리지 않는다. 늘리기는 켜진 상태에서도 쉽지만, ext4 루트를 줄이려면 서버를 멈춰야 하기 때문이다.
-
-Ubuntu만 켠 상태의 메모리 사용량은 833Mi다. 이후 단계마다 이 값과 비교한다.
-
-### 운영 기준
-
-- **메모리:** 가장 먼저 부족해질 자원으로 예상한다. 모든 VM을 상시 켜지 않고, 서비스 VM만 유지하며 실습 VM은 필요할 때 켠다. 단계마다 `free -h`로 실제 사용량을 재고 정한다.
-- **디스크:** 루트 100G는 그대로 두고, LVM의 남은 공간은 VM용으로 둔다. OpenStack과 Ceph를 본격적으로 하기 전에 SSD를 교체한다.
-- **발열:** 로그인 화면의 온도는 49.8~60.6도였다(부하가 거의 없을 때). 덮개를 닫고 부하를 줬을 때의 온도는 재지 않았으므로 VM을 늘리기 전에 측정한다.
-- **배터리:** 정전 때 잠시 버티는 역할을 하지만, 계속 충전 상태로 두면 수명이 줄 수 있다. BIOS에 충전 상한 설정이 있는지 확인하고, 부풀어 오르면 즉시 사용을 멈춘다.
-- **소비전력:** 측정한 값이 없다. 콘센트형 전력 측정기로 재면 월 전기료를 계산할 수 있다.
-- **안정성:** 서버 1대라 고장 나면 전체가 멈춘다. 외장 SSD 백업을 실습 초기에 넣는다.
+RAM이 32GB라 실습용 VM은 필요할 때만 켤 계획이다.
 
 ## 하드웨어 확장 계획
 
@@ -94,18 +67,14 @@ Ubuntu만 켠 상태의 메모리 사용량은 833Mi다. 이후 단계마다 이
 
 ## 실습 순서
 
-확정된 순서가 아니며, 실습을 진행하면서 수정한다.
+실습을 진행하면서 수정한다.
 
-| 순서 | 주제 | 증명할 역량 |
+| 순서 | 주제 | 다루는 내용 |
 |---|---|---|
 | 1 | Ubuntu, Tailscale, SSH 키 | 리눅스 설치, 접근 통제 |
 | 2 | 방화벽, 백업, Ansible로 1번 재현, Git | 운영 표준화, 자동화 |
-| 3 | Prometheus, Grafana, 일부러 장애 내기 | 지표 기반 운영, 장애 대응 |
+| 3 | Prometheus, Grafana, 장애 재현 | 지표 기반 운영, 장애 대응 |
 | 4 | KVM, libvirt, 브리지 네트워크 | 가상화와 네트워크 |
 | 5 | OpenStack All-in-One | IaaS 구축·운영 |
 | 6 | Terraform으로 VM 생성, Kubernetes | IaC, 컨테이너 운영 |
 | 7 | CI/CD로 웹 서비스 배포, Ceph 실습 | 배포 자동화, 스토리지 |
-
-모니터링을 앞에 둔 이유는 이후 단계의 자원 사용량과 장애를 숫자로 남기기 위해서다.
-
-참고: [Kolla Ansible Quick Start](https://docs.openstack.org/kolla-ansible/2025.1/user/quickstart)

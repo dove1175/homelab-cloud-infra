@@ -2,12 +2,12 @@
 
 클라우드·금융 IT 인프라 엔지니어 취업을 목표로 HP EliteBook 855 G7에 클라우드 환경을 직접 구축하고 약 2년간 운영하는 프로젝트. 카카오엔터프라이즈 현장실습 대비도 목적이다.
 
-- **서버:** Ryzen 7 PRO 4750U (8코어 16스레드), RAM 32GB, NVMe SSD 256GB, 24시간 운영 예정 ([상세 사양과 운영 기준](docs/architecture.md))
+- **서버:** Ryzen 7 PRO 4750U (8코어 16스레드), RAM 32GB, NVMe SSD 256GB, 24시간 운영 예정 ([상세 사양](docs/architecture.md))
 - **실습 범위:** OpenStack과 VM, Docker, Kubernetes, Ceph, CI/CD, 네트워크, 보안, 모니터링, 장애 대응
 
 ## 아키텍처
 
-초록색 실선은 **구축 완료**, 회색 점선은 **계획**이다. 구축이 한 단계 끝날 때마다 업데이트한다. (최종 갱신: 2026-12-30, 구축 상태는 2026-12-29 기준)
+초록색 실선은 구축한 것, 회색 점선은 계획이다. (2026-12-29 기준)
 
 ```mermaid
 flowchart TB
@@ -36,7 +36,7 @@ flowchart TB
     class KVM,OSTACK,K8S,LLM,WEB,CEPH plan
 ```
 
-계획 부분은 실습하면서 바뀔 수 있다. 자세한 구성과 변경 이력은 [아키텍처 문서](docs/architecture.md)에 있다.
+자세한 구성과 변경 이력은 [아키텍처 문서](docs/architecture.md)에 있다.
 
 ## 현재 상태
 
@@ -45,6 +45,6 @@ flowchart TB
 ## 문서
 
 - [아키텍처와 로드맵](docs/architecture.md)
-- [구축 가이드 01: Ubuntu, Tailscale, SSH](docs/setup/01-ubuntu-tailscale-ssh.md)
+- [구축 과정: Ubuntu, Tailscale, SSH](docs/setup/01-ubuntu-tailscale-ssh.md)
 - [작업 일지](docs/devlog/2026-12-29.md) / [설치 장애 기록](docs/troubleshooting/2026-12-29-ubuntu-installer-unknown-error.md) / [기술 결정](docs/decisions/0001-remote-access.md)
 - [포트폴리오](docs/portfolio.md)
