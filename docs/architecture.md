@@ -2,6 +2,43 @@
 
 Galaxy Book에서 EliteBook까지의 접속(Tailscale, SSH 키)은 2026-12-29에 **구축했다.** KVM부터 아래는 모두 **계획**이다. 원본 그림: [손그림](images/2026-12-29-architecture-sketch.jpg)
 
+전체 그림은 [README](../README.md#아키텍처)에 있다. 구축이 한 단계 끝날 때마다 두 문서의 그림과 아래 변경 이력을 함께 업데이트한다.
+
+## 현재 구성 (구축 완료, 2026-12-29 기준)
+
+```mermaid
+flowchart LR
+    subgraph CLIENT["Galaxy Book (Windows 11)"]
+        KEY["SSH 클라이언트<br/>ed25519 개인키"]
+        TS1["Tailscale"]
+        KEY --> TS1
+    end
+    subgraph SERVER["EliteBook (Ubuntu Server 24.04.5 LTS)"]
+        TS2["Tailscale"]
+        SSHD["OpenSSH 서버<br/>키 인증만 허용<br/>비밀번호 로그인 차단"]
+        ROOT["LVM 루트 볼륨 100G<br/>NVMe SSD 256GB"]
+        TS2 --> SSHD
+        SSHD --> ROOT
+    end
+    TS1 -->|"암호화된 VPN<br/>공유기 포트 개방 없음"| TS2
+    classDef done fill:#d1f0d9,stroke:#1a7f37,stroke-width:2px,color:#0b2e13
+    class KEY,TS1,TS2,SSHD,ROOT done
+```
+
+접속 순서는 다음과 같다.
+
+1. 두 기기가 같은 Tailscale 사설망에 들어온다. 집 밖에서도 공유기 포트를 열지 않고 연결된다.
+2. Galaxy Book이 개인키로 SSH 접속을 요청하고, 서버는 등록된 공개키로 확인한다.
+3. 비밀번호 로그인은 거부한다. 이 방식을 고른 이유는 [기술 결정 0001](decisions/0001-remote-access.md)에 있다.
+
+## 구성 변경 이력
+
+| 날짜 | 바뀐 구성 | 상태 | 기록 |
+|---|---|---|---|
+| 2026-12-29 | Ubuntu Server 설치, Tailscale 연결, SSH 키 인증, 비밀번호 로그인 차단 | 구축 완료 | [작업 일지](devlog/2026-12-29.md) |
+
+## 처음 세운 계획 (2026-12-29)
+
 ```
 Galaxy Book (Windows 11, SSH / VS Code)
         | Tailscale VPN + SSH 키 인증
@@ -10,16 +47,16 @@ EliteBook 855 G7 (Ubuntu Server 24.04.5, 8C/16T, RAM 32GB, SSD 256GB)
 OpenStack All-in-One
         |-- Kubernetes Control Plane
         |-- Kubernetes Worker
-        |-- AI 격리 환경
+        |-- DeepSeek·Kimi CLI 격리 환경
         `-- 개인 웹 서비스
 외장 SSD: Ceph 실습
 ```
 
 ## 서버 하드웨어
 
-2026-12-29에 KSG가 알려준 사양이다. "서버에서 확인"은 실제 화면이나 명령 출력으로 본 값만 적는다.
+"서버에서 확인"은 실제 화면이나 명령 출력으로 본 값만 적는다.
 
-| 항목 | KSG가 알려준 값 | 서버에서 확인 |
+| 항목 | 사양 | 서버에서 확인 |
 |---|---|---|
 | 모델 | HP EliteBook 855 G7 (중고 580,000원) | 대기 |
 | CPU | AMD Ryzen 7 PRO 4750U, 8코어 16스레드, 1.7~4.1GHz, TDP 15W | Ryzen 7 PRO 4750U, 논리 CPU 16개, 가상화 AMD-V 지원 (`lscpu`). 클럭 범위와 TDP는 미확인 |
