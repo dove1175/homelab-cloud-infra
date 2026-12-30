@@ -14,7 +14,7 @@
 | 재부팅 후 자동 연결 | 성공 | 재접속 후 `uptime`이 `up 2 min` |
 | 다른 네트워크에서 접속 | 성공 | 접속 화면, 다른 와이파이 연결 화면 |
 
-**문제 해결:** 설치 프로그램이 와이파이 설정 중 중단됐다. 오류 보고서에서 `NetlinkDumpInterrupted` 예외를 찾았고, 소스와 커널 문서를 대조해 재시도가 필요한 상황을 처리하지 않는 것이 직접 원인임을 확인했다. 재부팅 후 다시 시도해 설치를 마쳤다. ([장애 기록](troubleshooting/2026-12-29-ubuntu-installer-unknown-error.md))
+**문제 해결:** 설치 프로그램이 와이파이 설정 중 중단됐다. 오류 보고서에서 `NetlinkDumpInterrupted` 예외를 찾았고, 주변 와이파이 목록을 읽는 도중 목록이 바뀐 상황을 설치 프로그램이 처리하지 못한 것이 원인이었다. 재부팅 후 다시 시도해 설치를 마쳤다. ([장애 기록](troubleshooting/2026-12-29-ubuntu-installer-unknown-error.md))
 
 **요약**
 

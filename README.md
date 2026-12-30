@@ -46,6 +46,5 @@ flowchart TB
 
 - [아키텍처와 로드맵](docs/architecture.md)
 - [구축 가이드 01: Ubuntu, Tailscale, SSH](docs/setup/01-ubuntu-tailscale-ssh.md)
-- [구축 가이드 02: 강사님 원격 확인](docs/setup/02-instructor-access.md) (계획)
 - [작업 일지](docs/devlog/2026-12-29.md) / [설치 장애 기록](docs/troubleshooting/2026-12-29-ubuntu-installer-unknown-error.md) / [기술 결정](docs/decisions/0001-remote-access.md)
-- [포트폴리오](docs/portfolio.md) / [면접 준비](docs/interview.md) / [인수인계](docs/handoff.md)
+- [포트폴리오](docs/portfolio.md)
